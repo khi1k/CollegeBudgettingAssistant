@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div class="layout">
+  <aside class="sidebar">
+    <form id="inputs" class="sidebar-scroll" novalidate>
+      <section>
+        <h2>User inputs</h2>
+        <div class="field">
+          <label for="monthly_income">Monthly income</label>
+          <div class="money"><input type="number" id="monthly_income" name="monthly_income" min="0" step="0.01"></div>
+          <div class="hint">Take-home pay from jobs</div>
+        </div>
+        <div class="field">
+          <label for="aid_refund">Financial aid refund</label>
+          <div class="money"><input type="number" id="aid_refund" name="aid_refund" min="0" step="0.01"></div>
+          <div class="hint">Aid left after the school bill, for the whole semester</div>
+        </div>
+        <div class="field">
+          <label for="starting_cash">Current savings</label>
+          <div class="money"><input type="number" id="starting_cash" name="starting_cash" min="0" step="0.01"></div>
+        </div>
+        <div class="field">
+          <div class="slider-row">
+            <label for="semester_months">Semester duration</label>
+            <span class="slider-value"><span id="months-out">4</span> months</span>
+          </div>
+          <input type="range" id="semester_months" name="semester_months" min="2" max="6" step="1">
+          <div class="ticks"><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+        </div>
+      </section>
+      <section>
+        <h2>Fixed expenses (monthly)</h2>
+        <div class="field"><label for="rent">Rent</label><div class="money"><input type="number" id="rent" name="rent" min="0" step="0.01"></div></div>
+        <div class="field"><label for="tuition">Tuition (monthly)</label><div class="money"><input type="number" id="tuition" name="tuition" min="0" step="0.01"></div></div>
+        <div class="field"><label for="transportation">Transportation</label><div class="money"><input type="number" id="transportation" name="transportation" min="0" step="0.01"></div></div>
+        <div class="field">
+          <label for="food">Food budget</label>
+          <div class="money"><input type="number" id="food" name="food" min="0" step="0.01"></div>
+          <div class="hint">The least you can spend on food</div>
+        </div>
+        <div class="field">
+          <label for="free_spending">Money to spend freely</label>
+          <div class="money"><input type="number" id="free_spending" name="free_spending" min="0" step="0.01"></div>
+          <div class="hint">The most you want to spend on fun each month</div>
+        </div>
+        <button type="button" class="link-btn small" id="load-example">Fill in the Penn State Abington example</button>
+      </section>
+    </form>
+    <div class="sidebar-footer">
+      <button class="btn primary block" id="run" form="inputs" type="submit">Run optimizer</button>
+    </div>
+  </aside>
+
+  <main class="content" id="results">
+    <div class="empty">
+      <h2>Enter your numbers and press Run</h2>
+      <p>The genetic algorithm and Q-learning agent will build your budget and test it against thousands of possible semesters.</p>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

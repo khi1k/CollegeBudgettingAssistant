@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}About Me / How It Works{% endblock %}
+{% block body %}
+<div class="page">
+  <div class="page-head">
+    <h1>About CBA</h1>
+    <p>CBA (College Budgeting Assistant) uses constraint satisfaction, a genetic algorithm and reinforcement learning to help students split income and financial aid across a semester, then tests that budget against surprise bills.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 style="margin-bottom:14px">How it works</h2>
+      <ol class="steps">
+        <li><h3>Your profile</h3><p><code>data_models.py</code> stores your wages, aid refund, semester length, fixed bills and lifestyle limits. Aid is spread evenly across the months.</p></li>
+        <li><h3>Budget rules (constraint satisfaction)</h3><p><code>constraint_satisfaction.py</code> rejects any budget that spends money you don't have, skips a fixed bill, or breaks your food minimum or free-spending limit. It also builds a safe starting budget: pay bills, meet minimums, save the rest.</p></li>
+        <li><h3>Genetic algorithm</h3><p><code>genetic_algorithm.py</code> starts from that safe budget plus random variations. It keeps the best plans, mixes them together and makes small random changes, over 60 generations. Every plan is repaired so it follows the rules. Each plan is scored on 200 practice semesters.</p></li>
+        <li><h3>Reinforcement learning</h3><p><code>reinforcement_learning.py</code> trains a Q-learning agent over 8,000 practice semesters. Each month it picks a plan based on how much you've saved, so it can save harder when you're low and relax once you're safe.</p></li>
+        <li><h3>Monte Carlo testing</h3><p>Each plan is run through 2,000 random semesters. The survival rating is the share where every bill got paid.</p></li>
+        <li><h3>Personalization</h3><p>The Monthly Tracker estimates your real surprise-bill odds and how much of your planned savings you actually save. Q-learning then retrains with those numbers and replays your real months.</p></li>
+      </ol>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2 style="margin-bottom:10px">How plans are scored</h2>
+        <p>Both AI methods use the same scoring, so their results can be compared:</p>
+        <ul>
+          <li><strong>+0.2 points</strong> for each dollar of free spending each month</li>
+          <li><strong>−2 points</strong> for each dollar of a surprise bill you can't pay</li>
+          <li><strong>+0.5 points</strong> for each dollar saved at the end of the semester, up to the $250 emergency goal</li>
+        </ul>
+        <p class="small muted">Default surprise bill: $150, with a 25% chance each month. You can change these on the Emergency Simulator.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:10px">Stats on the dashboard</h2>
+        <p><strong>User total income:</strong> wages plus your monthly share of the aid refund.</p>
+        <p><strong>Monte Carlo survival rating:</strong> the percent of simulated semesters where every bill gets paid.</p>
+        <p style="margin:0"><strong>Financial cushion time:</strong> expected savings at the end of the semester divided by your monthly essential costs (fixed bills plus food). It shows how long you could last with no income at all.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:10px">Limits</h2>
+        <ul style="margin:0;padding-left:20px">
+          <li>The genetic algorithm finds one plan for every month. It doesn't change month to month.</li>
+          <li>Q-learning chooses from three preset plans, so its choices are coarser.</li>
+          <li>The surprise-bill model is simple. Real costs vary a lot more.</li>
+          <li>This is a student project, not financial advice.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:16px">
+    <div class="card">
+      <h2 style="margin-bottom:10px">About me</h2>
+      <!-- Edit this card with your own details. -->
+      <p><strong>[Your name]</strong> · [Major], Penn State Abington</p>
+      <p>[A sentence or two about why you built CBA and what you learned.]</p>
+      <p class="small muted" style="margin:0">Contact: [your email or LinkedIn]</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:10px">Links</h2>
+      <ul style="margin:0;padding-left:20px">
+        <li><a href="https://tuition.psu.edu/rates-effective-2026-fall-semester-abington" target="_blank" rel="noopener">Penn State Abington Fall 2026 cost estimates</a> (food and transportation in the example)</li>
+        <li><a href="https://flask.palletsprojects.com/" target="_blank" rel="noopener">Flask</a>, the Python web framework behind this site</li>
+        <li>[Link to your project repository]</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

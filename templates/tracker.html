@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Monthly Tracker{% endblock %}
+{% block body %}
+<div class="page">
+  <div class="page-head">
+    <h1>Monthly tracker</h1>
+    <p>Log what you really spent and saved each month. The Q-learning agent retrains on your real habits, so its advice for next month fits you better.</p>
+  </div>
+  <div id="need-run" class="alert info" hidden>No budget yet. Run the optimizer on the <a href="/">Dashboard</a> first. The tracker compares your spending with that plan.</div>
+
+  <div class="two-col" id="tracker" hidden>
+    <div>
+      <form id="log" class="card" novalidate>
+        <h3>Log a month</h3>
+        <p class="small muted" style="margin:2px 0 12px">Logging a month again replaces it.</p>
+        <div class="field"><label for="month">Month of the semester</label><select id="month" name="month"></select></div>
+        <div class="field"><label for="income">Income you actually got</label><div class="money"><input type="number" id="income" name="income" min="0" step="0.01"></div></div>
+        <div id="spend-fields"></div>
+        <div class="field"><label for="saved">Amount you put into savings</label><div class="money"><input type="number" id="saved" name="saved" step="0.01"></div></div>
+        <div class="field"><label for="emergency">Surprise bills this month</label><div class="money"><input type="number" id="emergency" name="emergency" min="0" step="0.01" value="0"></div></div>
+        <div class="field"><label for="note">Note (optional)</label><input type="text" id="note" name="note" maxlength="120" placeholder="e.g. Car battery"></div>
+        <button class="btn primary block" type="submit" id="save">Save month</button>
+      </form>
+      <div class="card">
+        <h3>Your plan</h3>
+        <p class="small muted" style="margin:2px 0 8px">Genetic algorithm plan from your last run</p>
+        <div id="plan"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-head"><div><h3>Logged months</h3><p>Compared with your plan. Red means over plan (or under for savings).</p></div>
+          <button class="btn small" id="clear" type="button">Clear all</button></div>
+        <div id="log-table"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Planned vs actual savings</h3></div></div>
+        <div id="save-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Personalize the AI</h3><p>Retrains Q-learning with your real surprise bills and saving habits, then replays your logged months as training.</p></div>
+          <button class="btn primary" id="personalize" type="button">Personalize</button>
+        </div>
+        <div id="personal-results"><p class="muted small" style="margin:0">Log at least one month, then press Personalize.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tracker.js') }}"></script>{% endblock %}

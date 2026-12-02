@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CBA{% endblock %} · CBA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <strong>CBA</strong>
+      <em>College Budgeting Assistant</em>
+    </a>
+    <button id="menu-button" class="menu-button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <nav id="menu" class="menu" aria-label="Pages">
+      {% set notes = {
+        'dashboard': 'Inputs, stats and AI results',
+        'emergency': 'Test your budget against surprise costs',
+        'tracker': 'Log real spending and personalize the AI',
+        'about': 'The project and how it works'} %}
+      {% for key, href, label in pages %}
+        <a href="{{ href }}" class="{{ 'active' if key == active else '' }}">{{ label }}{% if key == active %} (this page){% endif %}<small>{{ notes[key] }}</small></a>
+      {% endfor %}
+    </nav>
+  </header>
+  {% block body %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

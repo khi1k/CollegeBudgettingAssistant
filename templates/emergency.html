@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Emergency Simulator{% endblock %}
+{% block body %}
+<div class="page">
+  <div class="page-head">
+    <h1>Emergency simulator</h1>
+    <p>Set up surprise costs and income loss, then see how each AI budget holds up month by month and across many random semesters.</p>
+  </div>
+  <div id="need-run" class="alert info" hidden>No budget yet. Run the optimizer on the <a href="/">Dashboard</a> first. The simulator tests that budget.</div>
+  <div id="budget-line" class="alert info small" hidden></div>
+
+  <div class="two-col" id="sim" hidden>
+    <form id="scenario" class="card" novalidate>
+      <h3>Planned emergencies</h3>
+      <p class="small muted" style="margin:2px 0 8px">Bills that happen in a set month</p>
+      <div class="event-row small muted" style="margin-bottom:2px"><span>Month</span><span>What</span><span>Cost</span><span></span></div>
+      <div id="events"></div>
+      <button type="button" class="btn small" id="add-event">+ Add emergency</button>
+      <div class="chips" aria-label="Presets">
+        <button type="button" class="chip" data-label="Car repair" data-amount="600" data-month="2">Car repair $600</button>
+        <button type="button" class="chip" data-label="Laptop replacement" data-amount="900" data-month="1">Laptop $900</button>
+        <button type="button" class="chip" data-label="Medical bill" data-amount="300" data-month="3">Medical bill $300</button>
+        <button type="button" class="chip" data-label="Phone screen" data-amount="200" data-month="2">Phone screen $200</button>
+        <button type="button" class="chip" data-label="Trip home" data-amount="400" data-month="4">Trip home $400</button>
+      </div>
+
+      <h3 style="margin-top:20px">Income loss</h3>
+      <div class="field">
+        <div class="slider-row"><label for="loss">Wages lost</label><span class="slider-value"><span id="loss-out">0</span>%</span></div>
+        <input type="range" id="loss" min="0" max="100" step="5" value="0">
+        <div class="hint">For example, fewer shifts or losing your job. Financial aid keeps coming.</div>
+      </div>
+      <div class="field">
+        <label for="loss-start">Starting in month</label>
+        <select id="loss-start"></select>
+      </div>
+
+      <h3 style="margin-top:20px">Random emergencies</h3>
+      <p class="small muted" style="margin:2px 0 8px">Used for the Monte Carlo test (1,500 semesters)</p>
+      <div class="field"><label for="r-cost">Typical surprise bill</label><div class="money"><input type="number" id="r-cost" min="0" step="10" value="150"></div></div>
+      <div class="field">
+        <div class="slider-row"><label for="r-chance">Chance each month</label><span class="slider-value"><span id="chance-out">25</span>%</span></div>
+        <input type="range" id="r-chance" min="0" max="100" step="5" value="25">
+      </div>
+      <div class="field">
+        <div class="slider-row"><label for="r-var">Bill size varies by up to</label><span class="slider-value">±<span id="var-out">0</span>%</span></div>
+        <input type="range" id="r-var" min="0" max="100" step="10" value="0">
+      </div>
+      <button class="btn primary block" id="simulate" type="submit">Run simulation</button>
+    </form>
+
+    <div id="sim-results">
+      <div class="empty"><h2>Pick your emergencies</h2><p>Add a planned emergency or change the sliders, then press Run simulation.</p></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/emergency.js') }}"></script>{% endblock %}
