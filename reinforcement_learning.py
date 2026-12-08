@@ -82,39 +82,60 @@ def calculate_reward(profile, personal, shortfall, balance, month):
     return reward
     
 # Practice with random surprise bills and keep a score for each choice.
-def train_agent(profile, plans, episodes=8000, seed=441):
+def train_agent(profile, plans, episodes=8000, seed=441,
+                chance=EMERGENCY_CHANCE,
+                cost=EMERGENCY_COST, adherence=1.0):
+
     rng = Random(seed)
     q_values = defaultdict(lambda: [0.0] * len(plans))
-    actions = range(len(plans))
-    learning_rate = 0.1
     discount = 0.95
-    exploration = 0.2
+    samples = 100
 
-    for _ in range(episodes):
-        balance = rng.choice((profile.starting_cash, reserve_goal(profile)))
-        for month in range(1, profile.semester_months + 1):
-            scores = q_values[state_for(month, balance)]
-            if rng.random() < exploration:
-                action = rng.choice(actions)
-            else:
-                action = scores.index(max(scores))
+    # Determine the range of possible savings balances
+    maximum = max(profile.starting_cash, reserve_goal(profile))
+    maximum += profile.semester_months * (
+        max(p.allocations["savings"] for p in plans) + cost
+    )
 
-            emergency = EMERGENCY_COST if rng.random() < EMERGENCY_CHANCE else 0
-            plan = plans[action]
-            balance, shortfall = apply_month(balance, plan, emergency)
-            # Give some points for spending money and take away more for unpaid bills.
-            reward = calculate_reward(
-                profile, plan.allocations["personal"],
-                shortfall, balance, month
-            )
-            
-            target = reward
-            
-            if month < profile.semester_months:
-                next_state = state_for(month + 1, balance)
-                target += discount * max(q_values[next_state])
+    max_bucket = int(maximum // BALANCE_BUCKET) + 1
 
-            scores[action] += learning_rate * (target - scores[action])
+    # Train each savings state, starting with the final month
+    for month in range(profile.semester_months, 0, -1):
+        bills = [
+            cost if rng.random() < chance else 0
+            for _ in range(samples)
+        ]
+
+        for bucket in range(max_bucket + 1):
+            balance = bucket * BALANCE_BUCKET
+            scores = q_values[(month, bucket)]
+
+            for action, plan in enumerate(plans):
+                for n, emergency in enumerate(bills, 1):
+                    available = balance + plan.allocations["savings"] * adherence
+
+                    shortfall = max(0, emergency - available)
+                    next_balance = max(0, available - emergency)
+
+                    reward = calculate_reward(
+                        profile, plan.allocations["personal"],
+                        shortfall, next_balance, month
+                    )
+
+                    target = reward
+
+                    if month < profile.semester_months:
+                        next_bucket = min(
+                            max_bucket,
+                            int(next_balance // BALANCE_BUCKET)
+                        )
+
+                        target += discount * max(
+                            q_values[(month + 1, next_bucket)]
+                        )
+
+                    # Update the Q-value using sampled outcomes
+                    scores[action] += (target - scores[action]) / n
 
     return q_values
 
