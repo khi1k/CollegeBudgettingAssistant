@@ -10,8 +10,7 @@ import reinforcement_learning as rl
 from constraint_satisfaction import generate_feasible_seed
 from data_models import UserProfile
 
-
-CATEGORY_ORDER = ["rent", "tuition", "transportation", "food", "personal", "savings"]
+CATEGORY_ORDER = ["rent", "tuition", "transportation", "other_essentials", "food", "personal", "savings"]
 MONTE_CARLO_RUNS = 2000
 STRATEGY_LABELS = {"ga": "Genetic algorithm", "rl": "Q-learning", "fixed": "Fixed $50 savings"}
 
