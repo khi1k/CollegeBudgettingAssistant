@@ -17,7 +17,8 @@ from analysis import STRATEGY_LABELS, clean_inputs, monte_carlo, money, train, _
 from data_models import BudgetPlan
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "tracker.json")
-SPEND_CATEGORIES = ["rent", "tuition", "transportation", "food", "personal"]
+SPEND_CATEGORIES = ["rent", "tuition", "transportation",
+                    "other_essentials", "food", "personal"]
 PRIOR_MONTHS = 4      # how many "default" months the student's own data is blended with
 REPLAY_ROUNDS = 25    # how many times each real month is replayed during training
 _lock = threading.Lock()
@@ -98,7 +99,7 @@ def habits(entries, plan, profile):
     variance = {}
     for cat in SPEND_CATEGORIES:
         planned = plan.allocations.get(cat, 0.0)
-        actual = sum(e["spent"][cat] for e in entries) / months
+        actual = sum(e["spent"].get(cat, 0) for e in entries) / months
         variance[cat] = {"planned": round(planned, 2), "actual": round(actual, 2), "difference": round(actual - planned, 2)}
 
     return {
