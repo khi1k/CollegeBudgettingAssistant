@@ -7,8 +7,8 @@
 
   const months = inputs.semester_months;
   const plan = Object.fromEntries(result.ga.allocations.map((a) => [a.category, a.amount]));
-  const SPEND = ["rent", "tuition", "transportation", "food", "personal"].filter((c) => (plan[c] || 0) > 0 || c === "personal" || c === "food");
-  const monthlyIncome = inputs.monthly_income;
+  const SPEND = ["rent", "tuition", "transportation",
+    "other_essentials", "food", "personal"];
 
   document.getElementById("plan").innerHTML = `<table><tbody>${result.ga.allocations
     .map((a) => `<tr><td><span class="swatch" style="background:${catColor(a.category)}"></span>${catName(a.category)}</td><td class="r">${money(a.amount)}</td></tr>`).join("")}</tbody></table>`;
@@ -18,14 +18,20 @@
     <div class="field"><label for="sp-${c}">Spent on ${catName(c).toLowerCase()} <span class="muted small">(plan ${money(plan[c] || 0)})</span></label>
     <div class="money"><input type="number" id="sp-${c}" min="0" step="0.01"></div></div>`).join("");
   document.getElementById("month").innerHTML = Array.from({ length: months }, (_, i) => `<option value="${i + 1}">Month ${i + 1}</option>`).join("");
-
+  
   function prefill(month, entries) {
-    const e = entries.find((x) => x.month === month);
-    document.getElementById("income").value = e ? e.income : monthlyIncome;
-    SPEND.forEach((c) => { document.getElementById("sp-" + c).value = e ? e.spent[c] : (plan[c] || 0); });
-    document.getElementById("saved").value = e ? e.saved : plan.savings;
-    document.getElementById("emergency").value = e ? e.emergency : 0;
-    document.getElementById("note").value = e ? e.note : "";
+      const e = entries.find((x) => x.month === month);
+  
+      document.getElementById("income").value = e ? e.income : "";
+  
+      SPEND.forEach((c) => {
+          document.getElementById("sp-" + c).value =
+              e ? (e.spent[c] ?? "") : "";
+      });
+  
+      document.getElementById("saved").value = e ? e.saved : "";
+      document.getElementById("emergency").value = e ? e.emergency : "";
+      document.getElementById("note").value = e ? e.note : "";
   }
 
   let entries = [];
