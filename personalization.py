@@ -121,7 +121,7 @@ def train_personal_agent(profile, plans, chance, cost, adherence, episodes=8000,
     learning_rate, discount, exploration = 0.1, 0.95, 0.2
 
     for _ in range(episodes):
-        balance = rng.choice((profile.starting_cash, rl.RESERVE_GOAL))
+        balance = rng.choice((profile.starting_cash, rl.reserve_goal(profile)))
         for month in range(1, profile.semester_months + 1):
             scores = q_values[rl.state_for(month, balance)]
             action = rng.choice(actions) if rng.random() < exploration else scores.index(max(scores))
@@ -133,7 +133,7 @@ def train_personal_agent(profile, plans, chance, cost, adherence, episodes=8000,
             reward = 0.2 * plan.allocations["personal"] - 2 * shortfall
             target = reward
             if month == profile.semester_months:
-                target += 0.5 * min(balance, rl.RESERVE_GOAL)
+                target += 0.5 * min(balance, rl.reserve_goal(profile))
             else:
                 target += discount * max(q_values[rl.state_for(month + 1, balance)])
             scores[action] += learning_rate * (target - scores[action])
@@ -156,7 +156,7 @@ def replay_real_months(q_values, plans, profile, entries):
 
     for _ in range(REPLAY_ROUNDS):
         for state, action, reward, month, next_balance, last in transitions:
-            target = reward + (0.5 * min(next_balance, rl.RESERVE_GOAL) if last
+            target = reward + (0.5 * min(next_balance, rl.reserve_goal(profile)) if last
                                else 0.95 * max(q_values[rl.state_for(month + 1, next_balance)]))
             scores = q_values[state]
             scores[action] += 0.3 * (target - scores[action])
