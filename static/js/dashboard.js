@@ -3,7 +3,18 @@
   const form = document.getElementById("inputs");
   const runBtn = document.getElementById("run");
   const results = document.getElementById("results");
-  const fields = ["monthly_income", "aid_refund", "starting_cash", "semester_months", "rent", "tuition", "transportation", "food", "free_spending"];
+  const fields = [
+    "monthly_income",
+    "aid_refund",
+    "starting_cash",
+    "semester_months",
+    "rent",
+    "tuition",
+    "transportation",
+    "other_essentials",
+    "food",
+    "free_spending"
+];
   const monthsOut = document.getElementById("months-out");
 
   function fill(values) {
