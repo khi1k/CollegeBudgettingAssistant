@@ -181,7 +181,12 @@
   }
 
   const saved = CT.loadInputs();
-  fill(saved || CT.EXAMPLE);
+  if (saved) {
+    fill(saved);
+  } else {
+      form.elements.semester_months.value = 4;
+      monthsOut.textContent = 4;
+  }
   const last = CT.loadResult();
   if (saved && last && last.inputs) render(last);
 })();
