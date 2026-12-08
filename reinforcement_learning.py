@@ -10,11 +10,16 @@ from data_models import BudgetPlan, UserProfile
 
 EMERGENCY_COST = 150
 EMERGENCY_CHANCE = 0.25
-RESERVE_GOAL = 250
-BALANCE_BUCKET = 50
+BALANCE_BUCKET = 25
 DEFAULT_AID_REFUND = 800
 
+# Calculate one month of essential expenses as the savings goal
+def reserve_goal(profile):
+    fixed = sum(profile.fixed_expenses.values())
+    food = profile.lifestyle_rules.get("food", {}).get("min", 0)
 
+    return round(fixed + food, 2)
+    
 # Try a few ways to split the leftover money and check each plan with the budget rules.
 def budget_options(profile):
     seed = generate_feasible_seed(profile)
@@ -67,7 +72,7 @@ def train_agent(profile, plans, episodes=8000, seed=441):
     exploration = 0.2
 
     for _ in range(episodes):
-        balance = rng.choice((profile.starting_cash, RESERVE_GOAL))
+        balance = rng.choice((profile.starting_cash, reserve_goal(profile)))
         for month in range(1, profile.semester_months + 1):
             scores = q_values[state_for(month, balance)]
             if rng.random() < exploration:
@@ -82,7 +87,7 @@ def train_agent(profile, plans, episodes=8000, seed=441):
             reward = 0.2 * plan.allocations["personal"] - 2 * shortfall
             target = reward
             if month == profile.semester_months:
-                target += 0.5 * min(balance, RESERVE_GOAL)
+                target += 0.5 * min(balance, reserve_goal(profile))
             else:
                 next_state = state_for(month + 1, balance)
                 target += discount * max(q_values[next_state])
@@ -94,7 +99,12 @@ def train_agent(profile, plans, episodes=8000, seed=441):
 
 # Pick the plan with the best score for the student's situation.
 def recommended_plan(q_values, plans, month, balance):
-    scores = q_values[state_for(month, balance)]
+    scores = q_values.get(state_for(month, balance))
+
+    # Prioritize savings if the agent has not learned this state
+    if scores is None or all(score == 0 for score in scores):
+        return max(plans, key=lambda p: p.allocations["savings"])
+
     return plans[scores.index(max(scores))]
 
 
@@ -156,10 +166,10 @@ def demo(aid_refund=DEFAULT_AID_REFUND):
     plans = budget_options(profile)
     q_values = train_agent(profile, plans)
     print("Left after food and transportation:", round(monthly_leftover, 4))
-    print("Emergency savings goal:", RESERVE_GOAL)
+    print("Emergency savings goal:", reserve_goal(profile))
     print()
     print("First month recommendations")
-    for balance in (profile.starting_cash, RESERVE_GOAL):
+    for balance in (profile.starting_cash, reserve_goal(profile)):
         plan = recommended_plan(q_values, plans, 1, balance)
         print("Starting savings:", balance)
         print("Save:", plan.allocations["savings"], "Personal spending:", plan.allocations["personal"])
