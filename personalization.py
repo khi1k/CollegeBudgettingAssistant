@@ -17,9 +17,7 @@ from analysis import STRATEGY_LABELS, clean_inputs, monte_carlo, money, train, _
 from data_models import BudgetPlan
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "tracker.json")
-SPEND_CATEGORIES = ["rent", "tuition", "transportation",
-                    "other_essentials", "food", "personal"]
-PRIOR_MONTHS = 4      # how many "default" months the student's own data is blended with
+SPEND_CATEGORIES = ["rent", "tuition", "transportation", "other_essentials", "food", "personal"]
 REPLAY_ROUNDS = 25    # how many times each real month is replayed during training
 _lock = threading.Lock()
 
@@ -86,8 +84,8 @@ def clear_entries():
 def habits(entries, plan, profile):
     months = len(entries)
     with_bill = [e["emergency"] for e in entries if e["emergency"] > 0]
-    chance = (len(with_bill) + PRIOR_MONTHS * rl.EMERGENCY_CHANCE) / (months + PRIOR_MONTHS)
-    cost = (sum(with_bill) + 2 * rl.EMERGENCY_COST) / (len(with_bill) + 2)
+    chance = len(with_bill) / months
+    cost = sum(with_bill) / len(with_bill) if with_bill else 0
 
     planned_saving = plan.allocations["savings"]
     if planned_saving > 0:
