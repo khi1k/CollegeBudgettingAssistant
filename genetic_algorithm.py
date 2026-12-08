@@ -18,6 +18,7 @@ from reinforcement_learning import (
     read_aid_refund,
     recommended_plan,
     train_agent,
+    calculate_reward,
 )
 
 
@@ -116,11 +117,19 @@ def make_scenarios(profile, count, seed):
 def semester_score(choose_plan, profile, emergencies):
     balance = profile.starting_cash
     score = 0.0
+
     for month, emergency in enumerate(emergencies, start=1):
         plan = choose_plan(month, balance)
         balance, shortfall = apply_month(balance, plan, emergency)
-        score += 0.2 * plan.allocations.get("personal", 0) - 2 * shortfall
-    return score + 0.5 * min(balance, reserve_goal(profile))
+
+        reward = calculate_reward(
+            profile, plan.allocations.get("personal", 0),
+            shortfall, balance, month
+        )
+
+        score += (0.95 ** (month - 1)) * reward
+
+    return score
 
 
 # Average score of a plan over many practice semesters. Plans that break the rules score -inf.
