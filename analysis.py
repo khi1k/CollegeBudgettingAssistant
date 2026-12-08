@@ -299,7 +299,7 @@ def rl_policy_table(trained):
     rows = []
     # Q-learning practised starting with your current savings or with the full emergency goal,
     # so those are the two balances it has reliable month-1 scores for.
-    for balance in sorted({trained.profile.starting_cash, rl.RESERVE_GOAL}):
+    for balance in sorted({trained.profile.starting_cash, rl.reserve_goal(trained.profile)}):
         plan = rl.recommended_plan(trained.q_values, trained.plans, 1, balance)
         rows.append({"balance": balance, "saved": round(plan.allocations["savings"], 2),
                      "personal": round(plan.allocations.get("personal", 0), 2)})
@@ -326,10 +326,10 @@ def build_report(trained, data):
         f"{money(profile.lifestyle_rules.get('food', {}).get('min', 0))} for food, "
         f"{money(s['leftover'])} is left each month. The genetic algorithm only had to decide how to split that money.",
     ]
-    if profile.starting_cash + s["leftover"] * months <= rl.RESERVE_GOAL:
+    if profile.starting_cash + s["leftover"] * months <= rl.reserve_goal(profile):
         why.append(
             f"Even saving every spare dollar only gets you to {money(profile.starting_cash + s['leftover'] * months)} "
-            f"by the end of the semester, which is under the {money(rl.RESERVE_GOAL)} emergency goal. A dollar saved "
+            f"by the end of the semester, which is under the {money(rl.reserve_goal(profile))} emergency goal. A dollar saved "
             f"covers surprise bills and counts toward the goal, so it is worth more than a dollar spent. "
             f"That is why the plan saves {money(saved)} a month and leaves {money(personal)} for free spending."
         )
@@ -337,12 +337,12 @@ def build_report(trained, data):
         why.append(
             f"Saving all {money(s['leftover'])} a month would build {money(projected)}, but surprise bills come out of "
             f"savings first. After typical bills you'd end the semester near {money(ga_mc['median_ending'])}, so every "
-            f"dollar still helps you pay bills and reach the {money(rl.RESERVE_GOAL)} goal. That is why the plan saves "
+            f"dollar still helps you pay bills and reach the {money(rl.reserve_goal(profile))} goal. That is why the plan saves "
             f"{money(saved)} a month and leaves $0 for free spending."
         )
     elif personal >= free_max - 0.01:
         why.append(
-            f"Your savings pass the {money(rl.RESERVE_GOAL)} goal with room to spare, so the plan gives you the full "
+            f"Your savings pass the {money(rl.reserve_goal(profile))} goal with room to spare, so the plan gives you the full "
             f"{money(free_max)} of free spending you allowed and still saves {money(saved)} a month "
             f"({money(projected)} by the end of the semester)."
         )
@@ -350,7 +350,7 @@ def build_report(trained, data):
         why.append(
             f"The plan balances the two goals: {money(personal)} a month for free spending and {money(saved)} into "
             f"savings, which builds about {money(projected)} by the end of the semester. Spending more would leave you "
-            f"short of the {money(rl.RESERVE_GOAL)} goal or unable to pay surprise bills early in the semester."
+            f"short of the {money(rl.reserve_goal(profile))} goal or unable to pay surprise bills early in the semester."
         )
 
     policy = data["rl"]["policy"]
@@ -400,14 +400,14 @@ def build_report(trained, data):
         recs.append(f"Your survival rating is {survival}%. Before spending freely, build a starter fund of "
                     f"{money(rl.EMERGENCY_COST)} so one surprise bill doesn't go unpaid.")
     if personal < 0.01 and free_max > 0:
-        gap = max(0.0, (rl.RESERVE_GOAL - profile.starting_cash) / months - s["leftover"])
+        gap = max(0.0, (rl.reserve_goal(profile) - profile.starting_cash) / months - s["leftover"])
         if gap > 0:
             recs.append(f"The plan can't afford any free spending yet. You'd need about {money(gap)} more a month, "
-                        f"from income or a lower fixed cost, to reach the {money(rl.RESERVE_GOAL)} goal. Money "
+                        f"from income or a lower fixed cost, to reach the {money(rl.reserve_goal(profile))} goal. Money "
                         f"beyond that would go to free spending.")
         else:
             recs.append(f"Free spending is $0 for now because surprise bills would pull your savings under the "
-                        f"{money(rl.RESERVE_GOAL)} goal. Once your savings pass the goal, the Q-learning plan starts "
+                        f"{money(rl.reserve_goal(profile))} goal. Once your savings pass the goal, the Q-learning plan starts "
                         f"giving you spending money.")
     if essentials > 0:
         month_target = essentials
