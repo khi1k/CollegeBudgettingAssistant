@@ -8,7 +8,6 @@ from constraint_satisfaction import generate_feasible_seed, is_valid_budget
 from data_models import BudgetPlan, UserProfile
 
 
-PERSONAL_SPENDING_TARGET = 100
 EMERGENCY_COST = 150
 EMERGENCY_CHANCE = 0.25
 RESERVE_GOAL = 250
@@ -25,12 +24,14 @@ def budget_options(profile):
         profile.lifestyle_rules.get("savings", {}).get("min", 0),
     )
     personal_spending = seed.allocations.get("personal", 0)
+    personal_limit = profile.lifestyle_rules.get("personal", {}).get("max", 0)
+    
     available = min(
         max(0, savings - savings_floor),
-        max(0, PERSONAL_SPENDING_TARGET - personal_spending),
+        max(0, personal_limit - personal_spending),
     )
     plans = []
-    for fraction in (0, 0.5, 1):
+    for fraction in (0, 0.25, 0.5, 0.75, 1):
         shift = round(available * fraction, 2)
         allocations = seed.allocations.copy()
         allocations["personal"] = personal_spending + shift
@@ -41,7 +42,7 @@ def budget_options(profile):
             plans.append(plan)
 
     if not plans:
-        raise ValueError("None of the demo's spending options pass the budget rules.")
+        raise ValueError("No spending options satisfy the student's budget requirements.")
     return plans
 
 
