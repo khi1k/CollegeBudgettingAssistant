@@ -61,7 +61,26 @@ def apply_month(balance, plan, emergency):
     balance += plan.allocations["savings"]
     return max(0, balance - emergency), max(0, emergency - balance)
 
+# Score a student's financial decisions for the month
+def calculate_reward(profile, personal, shortfall, balance, month):
+    goal = reserve_goal(profile)
 
+    personal_limit = profile.lifestyle_rules.get("personal", {}).get("max", 0)
+    reward = 0.2 * min(personal, personal_limit)
+
+    # Penalize unpaid bills
+    reward -= 2 * shortfall
+
+    # Encourage building emergency savings throughout the semester
+    reserve_gap = max(0, goal - balance)
+    reward -= 0.05 * reserve_gap
+
+    # Reward financial stability at the end of the semester
+    if month == profile.semester_months:
+        reward += 0.5 * min(balance, goal)
+
+    return reward
+    
 # Practice with random surprise bills and keep a score for each choice.
 def train_agent(profile, plans, episodes=8000, seed=441):
     rng = Random(seed)
@@ -84,11 +103,14 @@ def train_agent(profile, plans, episodes=8000, seed=441):
             plan = plans[action]
             balance, shortfall = apply_month(balance, plan, emergency)
             # Give some points for spending money and take away more for unpaid bills.
-            reward = 0.2 * plan.allocations["personal"] - 2 * shortfall
+            reward = calculate_reward(
+                profile, plan.allocations["personal"],
+                shortfall, balance, month
+            )
+            
             target = reward
-            if month == profile.semester_months:
-                target += 0.5 * min(balance, reserve_goal(profile))
-            else:
+            
+            if month < profile.semester_months:
                 next_state = state_for(month + 1, balance)
                 target += discount * max(q_values[next_state])
 
