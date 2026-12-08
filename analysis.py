@@ -40,7 +40,7 @@ def clean_inputs(raw):
 # Builds the UserProfile the four modules work with.
 # Rent, tuition and transportation are fixed bills. Food is a minimum. Free spending is a maximum.
 def build_profile(inputs):
-    fixed = {cat: inputs[cat] for cat in ("rent", "tuition", "transportation") if inputs[cat] > 0}
+    fixed = {cat: inputs[cat] for cat in ("rent", "tuition", "transportation", "other_essentials") if inputs[cat] > 0}
     lifestyle = {"personal": {"max": inputs["free_spending"]}}
     if inputs["food"] > 0:
         lifestyle["food"] = {"min": inputs["food"]}
