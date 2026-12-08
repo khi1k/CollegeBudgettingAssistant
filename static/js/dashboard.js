@@ -12,9 +12,27 @@
   }
   function collect() {
     const v = {};
-    fields.forEach((f) => { v[f] = Math.max(0, parseFloat(form.elements[f].value) || 0); });
+
+    for (const f of fields) {
+        const input = form.elements[f];
+        const value = Number(input.value);
+
+        // Make sure the student entered a valid amount
+        if (input.value.trim() === "" || 
+            !Number.isFinite(value) || value < 0) {
+
+            alert("Please enter a valid amount for " +
+                  f.replaceAll("_", " "));
+
+            input.focus();
+            return null;
+        }
+
+        v[f] = value;
+    }
+
     return v;
-  }
+}
 
   form.elements.semester_months.addEventListener("input", (e) => { monthsOut.textContent = e.target.value; });
   document.getElementById("load-example").addEventListener("click", () => fill(CT.EXAMPLE));
