@@ -130,12 +130,17 @@ def train_personal_agent(profile, plans, chance, cost, adherence, episodes=8000,
             balance += plan.allocations["savings"] * adherence
             shortfall = max(0, emergency - balance)
             balance = max(0, balance - emergency)
-            reward = 0.2 * plan.allocations["personal"] - 2 * shortfall
+            reward = rl.calculate_reward(
+                profile, plan.allocations["personal"],
+                shortfall, balance, month
+            )
+            
             target = reward
-            if month == profile.semester_months:
-                target += 0.5 * min(balance, rl.reserve_goal(profile))
-            else:
-                target += discount * max(q_values[rl.state_for(month + 1, balance)])
+            
+            if month < profile.semester_months:
+                target += discount * max(
+                    q_values[rl.state_for(month + 1, balance)]
+                )
             scores[action] += learning_rate * (target - scores[action])
     return q_values
 
@@ -150,14 +155,21 @@ def replay_real_months(q_values, plans, profile, entries):
         balance += entry["saved"]
         shortfall = max(0, entry["emergency"] - balance)
         balance = max(0, balance - entry["emergency"])
-        reward = 0.2 * plans[action].allocations["personal"] - 2 * shortfall
+        reward = rl.calculate_reward(
+            profile, entry["spent"].get("personal", 0),
+            shortfall, balance, entry["month"]
+        )
         last = entry["month"] >= profile.semester_months
         transitions.append((state, action, reward, entry["month"], balance, last))
 
     for _ in range(REPLAY_ROUNDS):
         for state, action, reward, month, next_balance, last in transitions:
-            target = reward + (0.5 * min(next_balance, rl.reserve_goal(profile)) if last
-                               else 0.95 * max(q_values[rl.state_for(month + 1, next_balance)]))
+            target = reward
+            
+            if not last:
+                target += 0.95 * max(
+                    q_values[rl.state_for(month + 1, next_balance)]
+                )
             scores = q_values[state]
             scores[action] += 0.3 * (target - scores[action])
     return balance
