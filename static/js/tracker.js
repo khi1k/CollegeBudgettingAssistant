@@ -45,8 +45,18 @@
   document.getElementById("month").addEventListener("change", (e) => prefill(+e.target.value, entries));
 
   form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const spent = {};
+      e.preventDefault();
+  
+      // Make sure all financial information is entered
+      for (const input of form.querySelectorAll('input[type="number"]')) {
+          if (input.value.trim() === "" || !input.checkValidity()) {
+              alert("Please enter valid amounts for every financial field.");
+              input.focus();
+              return;
+          }
+      }
+  
+      const spent = {};
     SPEND.forEach((c) => { spent[c] = parseFloat(document.getElementById("sp-" + c).value) || 0; });
     const entry = {
       month: +document.getElementById("month").value,
