@@ -112,37 +112,14 @@ def habits(entries, plan, profile):
 
 
 # Same practice loop as rl.train_agent, but with the student's own odds, bill size and saving habits.
-def train_personal_agent(profile, plans, chance, cost, adherence, episodes=8000, seed=441):
-    rng = Random(seed)
-    q_values = defaultdict(lambda: [0.0] * len(plans))
-    actions = range(len(plans))
-    learning_rate, discount, exploration = 0.1, 0.95, 0.2
-
-    for _ in range(episodes):
-        balance = rng.choice((profile.starting_cash, rl.reserve_goal(profile)))
-        for month in range(1, profile.semester_months + 1):
-            scores = q_values[rl.state_for(month, balance)]
-            action = rng.choice(actions) if rng.random() < exploration else scores.index(max(scores))
-            emergency = cost if rng.random() < chance else 0
-            plan = plans[action]
-            balance += plan.allocations["savings"] * adherence
-            shortfall = max(0, emergency - balance)
-            balance = max(0, balance - emergency)
-            reward = rl.calculate_reward(
-                profile, plan.allocations["personal"],
-                shortfall, balance, month
-            )
-            
-            target = reward
-            
-            if month < profile.semester_months:
-                target += discount * max(
-                    q_values[rl.state_for(month + 1, balance)]
-                )
-            scores[action] += learning_rate * (target - scores[action])
-    return q_values
-
-
+def train_personal_agent(profile, plans, chance, cost, adherence):
+    return rl.train_agent(
+        profile, plans,
+        chance=chance,
+        cost=cost,
+        adherence=adherence
+    )
+    
 # Replays the months the student actually lived through as extra Q-learning updates.
 def replay_real_months(q_values, plans, profile, entries):
     transitions = []
