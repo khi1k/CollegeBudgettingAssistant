@@ -12,7 +12,7 @@ from reinforcement_learning import (
     DEFAULT_AID_REFUND,
     EMERGENCY_CHANCE,
     EMERGENCY_COST,
-    RESERVE_GOAL,
+    reserve_goal,
     apply_month,
     budget_options,
     read_aid_refund,
@@ -120,7 +120,7 @@ def semester_score(choose_plan, profile, emergencies):
         plan = choose_plan(month, balance)
         balance, shortfall = apply_month(balance, plan, emergency)
         score += 0.2 * plan.allocations.get("personal", 0) - 2 * shortfall
-    return score + 0.5 * min(balance, RESERVE_GOAL)
+    return score + 0.5 * min(balance, reserve_goal(profile))
 
 
 # Average score of a plan over many practice semesters. Plans that break the rules score -inf.
