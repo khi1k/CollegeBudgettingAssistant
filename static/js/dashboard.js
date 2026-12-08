@@ -17,7 +17,7 @@
         const input = form.elements[f];
         const value = Number(input.value);
 
-        // Make sure the student entered a valid amount
+        // Input validation
         if (input.value.trim() === "" || 
             !Number.isFinite(value) || value < 0) {
 
@@ -40,6 +40,7 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const inputs = collect();
+    if (inputs === null) return;
     CT.saveInputs(inputs);
     runBtn.disabled = true;
     runBtn.innerHTML = '<span class="spinner"></span> Optimizing…';
