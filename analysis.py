@@ -31,7 +31,7 @@ def clean_inputs(raw):
     inputs = {
         key: round(max(0.0, _number(raw.get(key))), 2)
         for key in ("monthly_income", "aid_refund", "starting_cash", "rent", "tuition",
-                    "transportation", "food", "free_spending")
+            "transportation", "other_essentials", "food", "free_spending")
     }
     inputs["semester_months"] = int(min(6, max(2, round(_number(raw.get("semester_months"), 4)))))
     return inputs
